@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transformador de Texto em Vídeo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #6b7280 0%, #4f46e5 100%);
+        }
+        
+        .wave-animation {
+            animation: wave 8s ease-in-out infinite;
+        }
+        
+        @keyframes wave {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+        
+        #videoPreview {
+            aspect-ratio: 16/9;
+            background-color: #1e293b;
+        }
+        
+        .play-btn {
+            transition: transform 0.2s ease;
+        }
+        
+        .play-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        #progressBar {
+            transition: width 0.3s ease;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="gradient-bg text-white">
+            <div class="container mx-auto px-4 py-8">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                    <div class="flex items-center space-x-4">
+                        <img src="https://placehold.co/60x60" alt="Ícone de câmera vintage dourada com detalhes em preto representando criação de vídeos" class="w-12 h-12 rounded-full" />
+                        <h1 class="text-2xl md:text-3xl font-bold">TextoParaVídeo</h1>
+                    </div>
+                    <nav class="flex space-x-6">
+                        <a href="#" class="hover:text-indigo-200 font-medium">Início</a>
+                        <a href="#" class="hover:text-indigo-200 font-medium">Recursos</a>
+                        <a href="#" class="hover:text-indigo-200 font-medium">Preços</a>
+                        <a href="#" class="hover:text-indigo-200 font-medium">Contato</a>
+                    </nav>
+                </div>
+                
+                <div class="mt-16 md:mt-24 text-center">
+                    <h2 class="text-3xl md:text-5xl font-bold mb-6">Transforme seus textos em vídeos impressionantes</h2>
+                    <p class="text-xl md:text-2xl text-indigo-100 max-w-3xl mx-auto">
+                        Converta artigos, scripts e qualquer conteúdo textual em vídeos profissionais com voz em segundos
+                    </p>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="flex-grow container mx-auto px-4 py-12">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- Editor Section -->
+                <div class="bg-white rounded-xl shadow-lg p-6 h-fit">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6">Crie seu vídeo</h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <label for="textInput" class="block text-sm font-medium text-gray-700 mb-2">Digite ou cole seu texto</label>
+                            <textarea 
+                                id="textInput" 
+                                rows="8" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" 
+                                placeholder="Digite aqui o texto que será transformado em vídeo..."></textarea>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="voiceSelect" class="block text-sm font-medium text-gray-700 mb-2">Voz</label>
+                                <select id="voiceSelect" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option value="pt-BR-male">Português (Brasil) - Masculino</option>
+                                    <option value="pt-BR-female" selected>Português (Brasil) - Feminino</option>
+                                    <option value="pt-PT-male">Português (Portugal) - Masculino</option>
+                                    <option value="pt-PT-female">Português (Portugal) - Feminino</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label for="speedSelect" class="block text-sm font-medium text-gray-700 mb-2">Velocidade</label>
+                                <select id="speedSelect" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option value="0.8">Lenta</option>
+                                    <option value="1.0" selected>Normal</option>
+                                    <option value="1.2">Rápida</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="pt-4">
+                            <button id="generateBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-6 rounded-lg transition duration-300 flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                                </svg>
+                                Gerar Vídeo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Preview Section -->
+                <div class="space-y-6">
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                        <div id="videoPreview" class="relative flex items-center justify-center">
+                            <img src="https://placehold.co/800x450" alt="Visualização do vídeo gerado mostrando texto animado sobre um fundo degradê azul" class="absolute w-full h-full object-cover" />
+                            
+                            <div id="loadingOverlay" class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+                                <div class="text-center">
+                                    <div class="w-16 h-16 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                                    <p class="text-white font-medium">Processando seu vídeo...</p>
+                                </div>
+                            </div>
+                            
+                            <div id="playButton" class="absolute hidden">
+                                <button class="play-btn bg-indigo-600 bg-opacity-90 hover:bg-opacity-100 text-white rounded-full w-16 h-16 flex items-center justify-center transition-all">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="p-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-lg font-medium text-gray-800">Pré-visualização do Vídeo</h3>
+                                <span id="videoDuration" class="text-sm text-gray-500">00:00</span>
+                            </div>
+                            
+                            <div class="relative pt-1">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <span id="currentTime" class="text-xs font-semibold inline-block text-gray-600">00:00</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-xs font-semibold inline-block text-gray-600">Status: <span id="statusText">Pronto</span></span>
+                                    </div>
+                                </div>
+                                <div class="overflow-hidden h-2 mb-4 text-xs flex rounded bg-gray-200">
+                                    <div id="progressBar" style="width: 0%" class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-indigo-500"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex space-x-4">
+                                <button id="downloadBtn" disabled class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-2 px-4 rounded-lg transition duration-300 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                    </svg>
+                                    Baixar
+                                </button>
+                                
+                                <button id="shareBtn" disabled class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-2 px-4 rounded-lg transition duration-300 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                        <path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z" />
+                                    </svg>
+                                    Compartilhar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Templates Section -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Modelos de Vídeo</h3>
+                        
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            <div class="cursor-pointer hover:scale-[1.02] transition-transform">
+                                <div class="aspect-video bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg mb-2 overflow-hidden">
+                                    <img src="https://placehold.co/600x400" alt="Modelo profissional com fundo azul e texto branco centralizado" class="w-full h-full object-cover" />
+                                </div>
+                                <span class="text-sm font-medium text-gray-700">Profissional</span>
+                            </div>
+                            
+                            <div class="cursor-pointer hover:scale-[1.02] transition-transform">
+                                <div class="aspect-video bg-gradient-to-r from-amber-500 to-red-500 rounded-lg mb-2 overflow-hidden">
+                                    <img src="https://placehold.co/600x400" alt="Modelo chamativo com gradiente de laranja para vermelho e texto em negrito" class="w-full h-full object-cover" />
+                                </div>
+                                <span class="text-sm font-medium text-gray-700">Chamativo</span>
+                            </div>
+                            
+                            <div class="cursor-pointer hover:scale-[1.02] transition-transform">
+                                <div class="aspect-video bg-gradient-to-r from-emerald-500 to-teal-600 rounded-lg mb-2 overflow-hidden">
+                                    <img src="https://placehold.co/600x400" alt="Modelo minimalista com fundo verde e texto simples" class="w-full h-full object-cover" />
+                                </div>
+                                <span class="text-sm font-medium text-gray-700">Minimalista</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Features Section -->
+        <section class="py-16 bg-gray-50">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">Recursos Incríveis</h2>
+                
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow">
+                        <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Conversão Rápida</h3>
+                        <p class="text-gray-600">Transforme textos em vídeos em questão de segundos com nossa tecnologia avançada de síntese de voz.</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow">
+                        <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Vozes Naturais</h3>
+                        <p class="text-gray-600">Vozes em português com pronúncia perfeita e entonação natural para vídeos profissionais.</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow">
+                        <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" /></svg>
+                         <h3 class="text-xl font-semibold text-gray-800 mb-2">Edição Simples</h3>
+                        <p class="text-gray-600">Interface intuitiva que permite editar textos e ajustar configurações de vídeo facilmente.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-6 bg-gray-800 text-white">
+            <div class="container mx-auto text-center">
+                <p>&copy; 2023 Texto
